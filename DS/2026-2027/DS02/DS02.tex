@@ -1,0 +1,294 @@
+\input{../../../headers/dsinfoheaders}
+
+\begin{center}
+{\Large\bf {\type} \no {\numero} -- \descrip}
+\end{center}
+
+\SetKw{KwFrom}{de}
+
+\begin{boxedminipage}{.9\textwidth}
+\begin{itemize}
+ \item Faire tous les exercices dans un fichier {NomPrenom.py} à sauvegarder,
+ \item mettre en commentaire l'exercice et la question traités (ex: \# Exercice 1),
+ \item ne pas oublier pas de commenter ce qui est fait dans votre code (ex: \# Je crée une fonction pour calculer la racine d'un nombre),
+ \item il faut vérifier avant de partir que le code peut s'exécuter et qu'il affiche les résultats que vous attendez. Les lignes de code qui doivent s'exécuter sont décommentées.
+\end{itemize}
+\end{boxedminipage}
+
+%\title{Devoir d'informatique en Python \\ \large Simulation d'une billetterie de concert}
+
+\section*{Contexte}
+Un moniteur d'école de voile a prévu le jeudi 8 avril 2027 d'accoster sur l'île de Saint Nicolas de l'archipel des Glénan dans le Finistère. Il est question de passer une partie de la journée sur l'île et une autre sur l'île de Bananec.
+
+\begin{figure}[!ht]
+	\begin{center}
+		\includegraphics[width=0.6\linewidth]{img/ile-bananec}
+	\end{center}
+	\caption{\label{bananec}Îles de Bananec vue du ciel}
+\end{figure}
+
+Il faut toutefois être vigilant car la plage qui sépare les deux îles est couverte d'eau par la marée.
+
+\begin{figure}[!ht]
+  \begin{minipage}{.48\linewidth}
+	\begin{center}
+		\includegraphics[width=\linewidth]{img/maree_basse}
+	\end{center}
+  \end{minipage}\hfill
+  \begin{minipage}{.48\linewidth}
+	\begin{center}
+		\includegraphics[width=\linewidth]{img/maree_haute}
+	\end{center}	
+  \end{minipage}
+  \caption{\label{passage}Disparition du passage d'une île à l'autre en fonction de la marée.}
+\end{figure}
+
+\bigskip
+
+L'objectif est de déterminer quelle sera la période, pour la journée du 8 avril 2027, pendant laquelle les deux îles seront séparées.
+
+\section{Cartographie du littoral}
+
+Les données concernant la cartographie sont présentes dans le fichier \texttt{zone\_4m.csv} disponible dans \og /home/eleve/Ressources/\fg. C'est un fichier csv, dont les 5 premières lignes sont les suivantes:
+
+\begin{center}
+\texttt{x;y;profondeur\\
+176910;6758750;1.96\\
+176858;6758754;0.82\\
+176862;6758754;1.08\\
+176866;6758754;1.21}
+\end{center}
+
+Les coordonnées (x,y) sont au format \og Lambert 93 \fg, qui ne sera pas étudié ici. La profondeur représente la hauteur d'eau lorsque la hauteur de la marée est de 0m (c'est à dire la hauteur d'eau à marée basse pour le plus fort coefficient de marée (120)). Attention, une profondeur positive (>0) signifie qu'en ce point la terre est immergée.
+
+\question{\textbf{Écrire} un script qui permet d'ouvrir le fichier csv, d'en extraire les données et de les écrire dans une liste \texttt{points} dont chaque élément est une liste contenant x,y et profondeur (convertis au format float (\texttt{float(x)}). \textbf{Afficher} \texttt{points[:5]}, cela doit renvoyer \texttt{[176910.0, 6758750.0, 1.96], [176858.0, 6758754.0, 0.82], [176862.0, 6758754.0, 1.08], [176866.0, 6758754.0, 1.21], [176870.0, 6758754.0, 0.89]]}}
+
+\question{Modifier ce script afin de calculer et d'afficher le pourcentage de points qui correspondent à une terre émergée (profondeur<0), dans cette configuration, c'est environ 51\%. Sachant qu'il y a un point tous les 4 mètres en x et en y, afficher la surface de terre émergée en $m^2$.}
+
+Afin d'afficher la carte de la zone, une fonction \texttt{trace\_carte(points)} a été mise en place dans le fichier \texttt{trace}. Il faut qu'il se trouve à côté de votre fichier NomPrenom.py.
+
+\question{\textbf{Ajouter} à votre script les deux lignes suivantes afin d'afficher la carte.}
+
+\begin{minted}{python}
+from trace import trace_carte, trace_maree
+
+trace_carte(points)
+\end{minted}
+
+Nous allons dans la suite prendre en compte la hauteur d'eau \textbf{h} supplémentaire liée à la marée.
+
+\question{\textbf{Modifier} le script issu de la question 2 afin de prendre en compte la hauteur d'eau supplémentaire liée à la marée (la hauteur de marée diminue la profondeur de la valeur h). \textbf{Afficher}, pour h=5m, la nouvelle carte ainsi que le nouveau pourcentage de terre émergée et la nouvelle surface.}
+
+\question{En modifiant la valeur h et en regardant le résultat sur la carte, \textbf{déterminer} à partir de quelle valeur il n'est pas possible de passer d'une île à l'autre sans se mouiller les pieds. La valeur limite de h est attendue à 10cm près.}
+
+\section{Étude de la marée}
+
+L'archipel des îles Glénan se trouve au large de Concarneau, nous allons donc utiliser les informations de la marée concernant ce port pour la suite. La figure \ref{maree} a été tracée à l'aide du script python qui suit.
+
+\begin{figure}[!ht]
+	\begin{center}
+		\includegraphics[width=0.6\linewidth]{img/maree}
+	\end{center}
+	\caption{\label{maree}Hauteur de marée à Concarneau le 8 avril 2027}
+\end{figure}
+
+\begin{minted}{python}
+from numpy import pi, sin, cos, linspace
+import matplotlib.pyplot as plt
+
+h_max, h_min = ..... , .....
+amp = (h_max - h_min) / 2
+moy = (h_max + h_min) / 2
+T = .............           # période en heures
+phi = ...........           # basse mer à t = 0
+
+def hauteur_eau(t):
+    return amp * sin(2 * pi * t / T + phi) + moy
+
+t = linspace(0, 24, 1000)
+h = hauteur_eau(t)
+
+trace_maree(hauteur_eau)
+\end{minted}
+
+\question{\textbf{Ajouter} à votre code, en le complétant le script python qui permet d'afficher la marée. Il doit permettre d'afficher le résultat de la figure \ref{maree}.}
+
+\question{\textbf{Afficher} à l'aide d'un \texttt{print} les plages horaires pendant lesquelles il ne sera pas possible de passer d'une île à l'autre à pied.}
+
+\section{Transport des denrées}
+
+Afin de nourrir tous les participant au pique-nique, nous allons amener la nourriture en bateau.
+
+La charge du bateau ne peut pas excéder 250kg et il faut amener des contenants dont la masse est données dans la liste \texttt{contenants}.
+
+\question{\textbf{Recopier} et \textbf{compléter} le code joint afin de déterminer comment répartir les chargements du bateau à l'aide d'un algorithme glouton.}
+
+\begin{minted}{python}
+contenants=[200,150,80,30,30,15,12,14,8,3]
+capacite_bateau=250
+
+def planifier_voyages(liste_contenants,capacite):
+    voyages=[[]]
+    capacite_voyages=[capacite]
+    for contenant in liste_contenants:
+        numero_voyage=0
+        while numero_voyage<len(voyages) and contenant>capacite_voyages[numero_voyage]:
+            ...............................
+        if numero_voyage>=len(voyages):
+            ...............................
+            ...............................            
+        else:
+            ...............................
+            ...............................            
+    return voyages   
+
+print(planifier_voyages(contenants,capacite_bateau))
+\end{minted}
+
+\question{\textbf{Ajouter} une ligne au code afinde déterminer le nombre de voyages nécessaires.}
+
+
+\begin{center}
+\Large{FIN}
+\end{center}
+
+\cleardoublepage
+
+\ifdef{\public}{\end{document}}{\pagestyle{correction}}
+
+\begin{center}
+\Large{Correction}
+\end{center}
+
+\reponse{}
+
+\begin{minted}{python}
+file=open("zone_4m.csv",'r')
+contenu=file.read()
+file.close()
+
+lignes=contenu.split("\n")
+
+points = []
+for ligne in lignes[1:-1]:
+    data=ligne.split(";")
+    profondeur=float(data[2])
+    points.append([float(data[0]), float(data[1]), profondeur])
+
+print("5 premiers points")
+print(points[:5])
+\end{minted}
+
+\reponse{}
+
+\begin{minted}{python}
+count=0
+for point in points:
+    if point[2]<0:
+        count+=1
+
+print("\nPourcentage de terre émergée")
+print (count/len(points)*100)
+
+print("\nSurface émergée (m2)")
+print(count*16)
+\end{minted}
+
+\reponse{}
+
+\begin{minted}{python}
+from trace import trace_carte, trace_maree
+
+trace_carte(points)
+\end{minted}
+
+\reponse{}
+
+\begin{minted}{python}
+h=5
+
+points = []
+for ligne in lignes[1:-1]:
+    data=ligne.split(";")
+    profondeur=float(data[2])+h
+    points.append([float(data[0]), float(data[1]), profondeur])
+
+trace_carte(points)
+
+count=0
+for point in points:
+    if point[2]<0:
+        count+=1
+
+print("\nPourcentage de terre émergée 2")
+print (count/len(points)*100)
+
+print("\nSurface émergée 2 (m2)")
+print(count*16)
+\end{minted}
+
+\reponse{}
+
+\begin{minted}{python}
+print("La jonction entre les deux îles a lieu quand la hauteur d'eau est inférieure à 4.1m")
+\end{minted}
+
+\reponse{}
+
+
+\begin{minted}{python}
+from numpy import pi, sin, cos, linspace
+import matplotlib.pyplot as plt
+
+h_max, h_min = 5.22, 0.92
+amp = (h_max - h_min) / 2
+moy = (h_max + h_min) / 2
+T = 12                      # période en heures
+phi = -pi / 2               # basse mer à t = 0
+
+def hauteur_eau(t):
+    return amp * sin(2 * pi * t / T + phi) + moy
+
+t = linspace(0, 24, 1000)
+h = hauteur_eau(t)
+
+trace_maree(hauteur_eau)
+\end{minted}
+
+\reponse{}
+
+\begin{minted}{python}
+print("Il ne sera pas possible de passer de 4h à 8h puis de 16h à 20h.")
+\end{minted}
+
+\reponse{}
+
+\begin{minted}{python}
+contenants=[200,150,80,30,30,15,12,14,8,3]
+capacite_bateau=250
+
+def planifier_voyages(liste_contenants,capacite):
+    voyages=[[]]
+    capacite_voyages=[capacite]
+    for contenant in liste_contenants:
+        numero_voyage=0
+        while numero_voyage<len(voyages) and contenant>capacite_voyages[numero_voyage]:
+            numero_voyage=numero_voyage+1
+        if numero_voyage>=len(voyages):
+            voyages.append([contenant])
+            capacite_voyages.append(capacite-contenant)
+        else:
+            voyages[numero_voyage].append(contenant)
+            capacite_voyages[numero_voyage]-=contenant
+    return voyages   
+
+print(planifier_voyages(contenants,capacite_bateau))
+\end{minted}
+
+\reponse{}
+
+\begin{minted}{python}
+print(len(planifier_voyages(contenants,capacite_bateau)))
+\end{minted}
+
+\end{document}
